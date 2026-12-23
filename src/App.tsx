@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import { LanguageProvider, useLanguage } from '@/i18n';
+import { AtmosphereProvider } from '@/context/AtmosphereContext';
+import { TableShortlistProvider } from '@/context/TableShortlistContext';
+import { SmoothScrollProvider } from '@/components/providers/SmoothScrollProvider';
+import { EditorialHeader } from '@/components/layout/EditorialHeader';
+import { Footer } from '@/components/layout/Footer';
+import { CustomCursor } from '@/components/ui/CustomCursor';
+import { Preloader } from '@/components/ui/Preloader';
+import { HeroSection } from '@/components/sections/HeroSection';
+import { AtmosphereStory } from '@/components/sections/AtmosphereStory';
+import { MenuSection } from '@/components/sections/MenuSection';
+import { SpaceGallery } from '@/components/sections/SpaceGallery';
+import { GuestNotes } from '@/components/sections/GuestNotes';
+import { VisitAndBook } from '@/components/sections/VisitAndBook';
+import { ReservationDrawer } from '@/components/sections/ReservationDrawer';
+
+function CityLinkExperience() {
+  const { t } = useLanguage();
+  const [reservationOpen, setReservationOpen] = useState(false);
+
+  return (
+    <div id="top" className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--ink-primary)]">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-[var(--ink-primary)] focus:px-4 focus:py-2 focus:text-xs focus:text-[var(--bg-primary)]"
+      >
+        {t.common.skipToContent}
+      </a>
+
+      <div className="film-grain" aria-hidden="true" />
+      <CustomCursor />
+      <Preloader />
+      <EditorialHeader onReserveClick={() => setReservationOpen(true)} />
+
+      <main id="main-content" className="pt-[72px]">
+        <HeroSection onReserveClick={() => setReservationOpen(true)} />
+        <AtmosphereStory />
+        <MenuSection onCarryToBooking={() => setReservationOpen(true)} />
+        <SpaceGallery />
+        <GuestNotes />
+        <VisitAndBook onOpenReservation={() => setReservationOpen(true)} />
+      </main>
+
+      <Footer />
+
+      <ReservationDrawer
+        open={reservationOpen}
+        onClose={() => setReservationOpen(false)}
+      />
+    </div>
+  );
+}
+
+export function App() {
+  return (
+    <LanguageProvider>
+      <AtmosphereProvider>
+        <TableShortlistProvider>
+          <SmoothScrollProvider>
+            <CityLinkExperience />
+          </SmoothScrollProvider>
+        </TableShortlistProvider>
+      </AtmosphereProvider>
+    </LanguageProvider>
+  );
+}
+
+export default App;

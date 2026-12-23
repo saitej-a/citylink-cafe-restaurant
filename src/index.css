@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   CityLink Café & Restaurant — Warm Architectural Hospitality Design System
+   Dual-Atmosphere (Day / Night) + Script-Safe Trilingual Typography (EN/TE/HI)
+   ========================================================================== */
+
+:root,
+[data-theme="day"] {
+  --bg-primary: #F3ECE1;
+  --bg-elevated: #EAE0D0;
+  --ink-primary: #1B1613;
+  --ink-muted: #5E5248;
+  --accent-primary: #B55635;
+  --accent-secondary: #303B31;
+  --hairline: rgba(27, 22, 19, 0.14);
+  color-scheme: light;
+}
+
+[data-theme="night"] {
+  --bg-primary: #14110F;
+  --bg-elevated: #1D1815;
+  --ink-primary: #F2EAE0;
+  --ink-muted: #A6998C;
+  --accent-primary: #C9A46B;
+  --accent-secondary: #C86440;
+  --hairline: rgba(242, 234, 224, 0.14);
+  color-scheme: dark;
+}
+
+/* Default / English Typography Tokens */
+:root,
+[data-lang="en"] {
+  --font-display: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  --tracking-display: -0.025em;
+  --tracking-body: 0em;
+  --tracking-mono: 0.08em;
+
+  --leading-display: 1.04;
+  --leading-body: 1.58;
+
+  --hero-display-size: clamp(2.85rem, 6.2vw, 5.75rem);
+}
+
+/* Telugu (తెలుగు) Script-Safe Overrides */
+[data-lang="te"] {
+  --font-display: 'Tiro Telugu', 'Instrument Serif', serif;
+  --font-sans: 'Hind Guntur', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Hind Guntur', monospace;
+
+  --tracking-display: 0em;
+  --tracking-body: 0em;
+  --tracking-mono: 0em;
+
+  --leading-display: 1.38;
+  --leading-body: 1.72;
+
+  --hero-display-size: clamp(2.05rem, 4.6vw, 4.35rem);
+}
+
+/* Hindi (हिन्दी) Script-Safe Overrides */
+[data-lang="hi"] {
+  --font-display: 'Tiro Devanagari Hindi', 'Instrument Serif', serif;
+  --font-sans: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Noto Sans Devanagari', monospace;
+
+  --tracking-display: 0em;
+  --tracking-body: 0em;
+  --tracking-mono: 0em;
+
+  --leading-display: 1.38;
+  --leading-body: 1.7;
+
+  --hero-display-size: clamp(2.1rem, 4.75vw, 4.45rem);
+}
+
+/* Base Canvas & Smooth Atmosphere Transitions */
+html {
+  background-color: var(--bg-primary);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s ease,
+    border-color 0.45s ease;
+}
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  background-color: var(--bg-primary);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  overflow-x: clip;
+  transition:
+    background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s ease,
+    border-color 0.45s ease;
+}
+
+/* Smooth atmosphere transitions for themed surfaces and dividers */
+header,
+main,
+section,
+footer,
+nav,
+article,
+aside,
+button,
+a {
+  transition:
+    background-color 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.45s ease,
+    border-color 0.45s ease;
+}
+
+/* ==========================================================================
+   CRITICAL Indic Ligature & Vowel-Sign Safety ([data-lang="te" | "hi"])
+   Prevents broken conjuncts, ottulu, talakattu, and Devanagari matras
+   ========================================================================== */
+[data-lang="te"] body,
+[data-lang="te"] h1,
+[data-lang="te"] h2,
+[data-lang="te"] h3,
+[data-lang="te"] h4,
+[data-lang="te"] p,
+[data-lang="te"] a,
+[data-lang="te"] button,
+[data-lang="te"] label,
+[data-lang="te"] li,
+[data-lang="te"] span,
+[data-lang="te"] .font-display,
+[data-lang="te"] .font-sans-ui,
+[data-lang="te"] .font-mono-meta,
+[data-lang="hi"] body,
+[data-lang="hi"] h1,
+[data-lang="hi"] h2,
+[data-lang="hi"] h3,
+[data-lang="hi"] h4,
+[data-lang="hi"] p,
+[data-lang="hi"] a,
+[data-lang="hi"] button,
+[data-lang="hi"] label,
+[data-lang="hi"] li,
+[data-lang="hi"] span,
+[data-lang="hi"] .font-display,
+[data-lang="hi"] .font-sans-ui,
+[data-lang="hi"] .font-mono-meta {
+  letter-spacing: 0 !important;
+}
+
+[data-lang="te"] .font-display,
+[data-lang="hi"] .font-display {
+  line-height: var(--leading-display);
+  padding-block: 0.08em;
+}
+
+[data-lang="te"] .font-sans-ui,
+[data-lang="hi"] .font-sans-ui {
+  line-height: var(--leading-body);
+}
+
+/* ==========================================================================
+   Typography Utility Classes
+   ========================================================================== */
+.font-display {
+  font-family: var(--font-display);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+.font-sans-ui {
+  font-family: var(--font-sans);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.font-mono-meta {
+  font-family: var(--font-mono);
+  letter-spacing: var(--tracking-mono);
+}
+
+.hero-display {
+  font-size: var(--hero-display-size);
+  line-height: var(--leading-display);
+  letter-spacing: var(--tracking-display);
+}
+
+/* ==========================================================================
+   Architectural Hairlines & Atmospheric Film Grain
+   ========================================================================== */
+.hairline-b {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--hairline);
+}
+
+.hairline-border {
+  border: 1px solid var(--hairline);
+}
+
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.035;
+  background-repeat: repeat;
+  background-size: 220px 220px;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='citylinkNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23citylinkNoise)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body,
+  header,
+  main,
+  section,
+  footer,
+  nav,
+  article,
+  aside,
+  button,
+  a {
+    transition-duration: 0.01ms !important;
+  }
+}
