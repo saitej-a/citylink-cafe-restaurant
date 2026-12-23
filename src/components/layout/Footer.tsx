@@ -112,7 +112,7 @@ export function Footer() {
         <div className="overflow-hidden py-2 select-none">
           <div
             ref={wordmarkRef}
-            className="text-center font-display text-[clamp(4rem,17vw,14.5rem)] leading-[0.88] tracking-[-0.03em] text-[var(--ink-primary)]/90 will-change-transform"
+            className="text-center font-display text-[clamp(3.35rem,16vw,14.5rem)] leading-[0.88] tracking-[-0.03em] text-[var(--ink-primary)]/90 will-change-transform"
           >
             CITYLINK
           </div>

@@ -133,10 +133,10 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
         aria-modal="true"
         aria-labelledby="reservation-drawer-title"
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-lg flex-col bg-[var(--bg-primary)] text-[var(--ink-primary)] hairline-border shadow-2xl"
+        className="flex h-[100dvh] w-full max-w-lg flex-col bg-[var(--bg-primary)] text-[var(--ink-primary)] hairline-border shadow-2xl"
       >
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-5 py-5 sm:px-7 hairline-b">
+        <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5 hairline-b">
           <div>
             <h2 id="reservation-drawer-title" className="font-display text-2xl sm:text-3xl">
               {t.reservation.drawerTitle}
@@ -148,8 +148,11 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
           <button
             type="button"
             aria-label={t.reservation.closeAria}
-            onClick={onClose}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full hairline-border bg-[var(--bg-elevated)]/70 text-[var(--ink-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              onClose();
+            }}
+            className="relative z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hairline-border bg-[var(--bg-elevated)]/70 text-[var(--ink-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -350,7 +353,7 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
         </div>
 
         {/* Sticky Drawer Actions */}
-        <div className="space-y-2.5 px-5 py-4 sm:px-7 hairline-t bg-[var(--bg-primary)]">
+        <div className="space-y-2.5 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7 hairline-t bg-[var(--bg-primary)]">
           <p className="text-[11px] text-[var(--ink-muted)]">{t.reservation.whatsappNotice}</p>
           <div className="flex flex-col sm:flex-row gap-2.5">
             <a

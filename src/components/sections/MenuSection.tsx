@@ -282,7 +282,7 @@ export function MenuSection({ onCarryToBooking }: MenuSectionProps) {
       {/* Category Tabs + Dietary Filters */}
       <div className="flex flex-col gap-4 py-6 lg:flex-row lg:items-center lg:justify-between hairline-b">
         {/* Category Tabs with Animated Indicator */}
-        <div className="relative overflow-x-auto pb-1">
+        <div className="relative overflow-x-auto no-scrollbar touch-pan-x pb-1">
           <div role="tablist" aria-label={t.nav.menu} className="relative inline-flex items-center gap-1 sm:gap-2">
             <span
               ref={tabIndicatorRef}
@@ -563,7 +563,7 @@ export function MenuSection({ onCarryToBooking }: MenuSectionProps) {
 
               <MagneticButton
                 onClick={handleCarry}
-                className="h-10 rounded-full bg-[var(--ink-primary)] px-5 text-xs sm:text-sm font-semibold text-[var(--bg-primary)] cursor-pointer"
+                className="h-10 w-full sm:w-auto rounded-full bg-[var(--ink-primary)] px-5 text-xs sm:text-sm font-semibold text-[var(--bg-primary)] cursor-pointer"
               >
                 <span>{t.menu.carryToBooking}</span>
                 <ArrowUpRight className="h-4 w-4 text-[var(--accent-primary)]" />

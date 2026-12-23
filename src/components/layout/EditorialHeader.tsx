@@ -73,10 +73,10 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
             }}
             className="group flex flex-col focus:outline-none"
           >
-            <span className="font-display text-[1.45rem] sm:text-[1.65rem] leading-none tracking-tight text-[var(--ink-primary)] transition-colors">
+            <span className="font-display text-[1.4rem] sm:text-[1.65rem] leading-none tracking-tight text-[var(--ink-primary)] transition-colors">
               {CITYLINK_CONFIG.brand.shortWordmark}
             </span>
-            <span className="mt-0.5 font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] truncate">
+            <span className="hidden sm:block mt-0.5 font-mono-meta text-[10px] uppercase tracking-[0.14em] text-[var(--ink-muted)] truncate">
               {t.brand.locationTag}
             </span>
           </a>
@@ -125,7 +125,7 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
         </nav>
 
         {/* Right: Language Switcher (EN | తె | हिं), Atmosphere Toggle & Reserve CTA */}
-        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
           {/* Compact Language Switcher */}
           <div
             role="group"
@@ -141,6 +141,8 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
             />
             {LANG_OPTIONS.map((option) => {
               const active = option.code === lang;
+              const compactLabel =
+                option.code === 'en' ? 'EN' : option.code === 'te' ? 'తె' : 'हिं';
               return (
                 <button
                   key={option.code}
@@ -149,13 +151,14 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
                   aria-label={option.name}
                   aria-pressed={active}
                   onClick={() => setLanguage(option.code)}
-                  className={`relative z-10 min-w-[34px] sm:min-w-[40px] whitespace-nowrap rounded-full px-2 py-1 text-center text-[11px] font-medium transition-colors duration-300 cursor-pointer ${
+                  className={`relative z-10 min-w-[32px] sm:min-w-[40px] whitespace-nowrap rounded-full px-1.5 sm:px-2 py-1 text-center text-[11px] font-medium transition-colors duration-300 cursor-pointer ${
                     active
                       ? 'text-[var(--bg-primary)]'
                       : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
                   }`}
                 >
-                  {t.language[option.labelKey]}
+                  <span className="sm:hidden">{compactLabel}</span>
+                  <span className="hidden sm:inline">{t.language[option.labelKey]}</span>
                 </button>
               );
             })}
@@ -167,7 +170,7 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
             onClick={toggleAtmosphere}
             aria-label={t.atmosphere.toggleAria}
             aria-pressed={isNight}
-            className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full hairline-border bg-[var(--bg-elevated)]/85 px-2.5 sm:px-3 text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)] cursor-pointer"
+            className="inline-flex h-9 sm:h-8 items-center gap-1.5 whitespace-nowrap rounded-full hairline-border bg-[var(--bg-elevated)]/85 px-2.5 sm:px-3 text-[var(--ink-primary)] transition-colors hover:border-[var(--accent-primary)] cursor-pointer"
           >
             {isNight ? (
               <Moon className="h-3.5 w-3.5 shrink-0 text-[var(--accent-primary)]" />
@@ -179,14 +182,16 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
             </span>
           </button>
 
-          {/* Direct Reserve Table CTA */}
-          <MagneticButton
-            onClick={handleReserve}
-            className="hidden sm:inline-flex h-8 whitespace-nowrap rounded-full bg-[var(--accent-primary)] px-4 text-[12px] font-semibold text-[#F7F1E8] transition-colors hover:opacity-92 cursor-pointer"
-          >
-            <span className="whitespace-nowrap">{t.nav.reserveCta}</span>
-            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
-          </MagneticButton>
+          {/* Direct Reserve Table CTA (hidden on mobile; rendered inside mobile drawer) */}
+          <div className="hidden sm:flex shrink-0">
+            <MagneticButton
+              onClick={handleReserve}
+              className="h-8 whitespace-nowrap rounded-full bg-[var(--accent-primary)] px-4 text-[12px] font-semibold text-[#F7F1E8] transition-colors hover:opacity-92 cursor-pointer"
+            >
+              <span className="whitespace-nowrap">{t.nav.reserveCta}</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" />
+            </MagneticButton>
+          </div>
 
           {/* Mobile Menu Trigger */}
           <button
@@ -194,7 +199,7 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full hairline-border bg-[var(--bg-elevated)]/85 text-[var(--ink-primary)] lg:hidden cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full hairline-border bg-[var(--bg-elevated)]/85 text-[var(--ink-primary)] lg:hidden cursor-pointer"
           >
             {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
@@ -204,6 +209,9 @@ export function EditorialHeader({ onReserveClick }: EditorialHeaderProps) {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="hairline-t bg-[var(--bg-primary)] px-5 py-6 lg:hidden">
+          <div className="mb-1 font-mono-meta text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
+            {t.brand.locationTag}
+          </div>
           <div className="mb-4 flex items-center gap-2 font-mono-meta text-[11px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
             <span
               className={`h-2 w-2 rounded-full ${

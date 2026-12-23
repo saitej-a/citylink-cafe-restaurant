@@ -226,8 +226,9 @@ export function SpaceGallery() {
     }
   };
 
-  // Pointer drag scrolling for mobile/tablet & reduced-motion horizontal strip
+  // Pointer drag scrolling for mouse users on mobile/tablet preview; touch uses native momentum swipe
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const scroller = mobileScrollerRef.current;
     if (!scroller) return;
     dragStateRef.current = {
@@ -239,6 +240,7 @@ export function SpaceGallery() {
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const scroller = mobileScrollerRef.current;
     if (!scroller || !dragStateRef.current.active) return;
     const dx = e.clientX - dragStateRef.current.startX;
@@ -246,6 +248,7 @@ export function SpaceGallery() {
   };
 
   const handlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
     const scroller = mobileScrollerRef.current;
     if (!scroller || !dragStateRef.current.active) return;
     dragStateRef.current.active = false;
@@ -365,7 +368,7 @@ export function SpaceGallery() {
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerEnd}
           onPointerCancel={handlePointerEnd}
-          className="flex gap-4 overflow-x-auto px-4 sm:px-6 lg:px-10 pb-4 cursor-grab active:cursor-grabbing select-none snap-x snap-mandatory"
+          className="flex gap-4 overflow-x-auto no-scrollbar touch-pan-x px-4 sm:px-6 lg:px-10 pb-4 cursor-grab active:cursor-grabbing select-none snap-x snap-mandatory"
         >
           {SPACE_GALLERY_SLOTS.map((slot, idx) => {
             const cardCopy = t.space.cards[slot.id];

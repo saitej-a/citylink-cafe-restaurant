@@ -42,7 +42,7 @@
   --leading-display: 1.04;
   --leading-body: 1.58;
 
-  --hero-display-size: clamp(2.85rem, 6.2vw, 5.75rem);
+  --hero-display-size: clamp(2.45rem, 6.2vw, 5.75rem);
 }
 
 /* Telugu (తెలుగు) Script-Safe Overrides */
@@ -237,3 +237,13 @@ a {
     transition-duration: 0.01ms !important;
   }
 }
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+

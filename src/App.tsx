@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { LanguageProvider, useLanguage } from '@/i18n';
 import { AtmosphereProvider } from '@/context/AtmosphereContext';
 import { TableShortlistProvider } from '@/context/TableShortlistContext';
@@ -19,6 +19,9 @@ function CityLinkExperience() {
   const { t } = useLanguage();
   const [reservationOpen, setReservationOpen] = useState(false);
 
+  const openReservation = useCallback(() => setReservationOpen(true), []);
+  const closeReservation = useCallback(() => setReservationOpen(false), []);
+
   return (
     <div id="top" className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--ink-primary)]">
       <a
@@ -31,23 +34,20 @@ function CityLinkExperience() {
       <div className="film-grain" aria-hidden="true" />
       <CustomCursor />
       <Preloader />
-      <EditorialHeader onReserveClick={() => setReservationOpen(true)} />
+      <EditorialHeader onReserveClick={openReservation} />
 
       <main id="main-content" className="pt-[72px]">
-        <HeroSection onReserveClick={() => setReservationOpen(true)} />
+        <HeroSection onReserveClick={openReservation} />
         <AtmosphereStory />
-        <MenuSection onCarryToBooking={() => setReservationOpen(true)} />
+        <MenuSection onCarryToBooking={openReservation} />
         <SpaceGallery />
         <GuestNotes />
-        <VisitAndBook onOpenReservation={() => setReservationOpen(true)} />
+        <VisitAndBook onOpenReservation={openReservation} />
       </main>
 
       <Footer />
 
-      <ReservationDrawer
-        open={reservationOpen}
-        onClose={() => setReservationOpen(false)}
-      />
+      <ReservationDrawer open={reservationOpen} onClose={closeReservation} />
     </div>
   );
 }

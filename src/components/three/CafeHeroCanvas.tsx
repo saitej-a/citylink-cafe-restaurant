@@ -262,7 +262,7 @@ export function CafeHeroCanvas({ scrollProgressRef, className = '' }: CafeHeroCa
       ref={containerRef}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      className={`relative h-full w-full select-none ${className}`}
+      className={`relative h-full w-full select-none touch-pan-y ${className}`}
       aria-label="Interactive 3D espresso cup and travertine tabletop centerpiece"
     >
       <CanvasErrorBoundary
