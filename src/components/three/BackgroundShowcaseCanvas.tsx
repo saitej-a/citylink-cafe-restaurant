@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { CameraControls, type CameraControls as CameraControlsType } from '@react-three/drei';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
@@ -51,56 +52,26 @@ class CanvasErrorBoundary extends Component<CanvasErrorBoundaryProps, CanvasErro
   }
 }
 
-interface CameraKeyframe {
-  t: number;
+interface CameraChoreoState {
   azimuth: number;
   elevation: number;
   radius: number;
-  /** Normalized screen-horizontal framing offset (shifts lookTarget X so model sits artistically left/right) */
   stageOffsetX: number;
   lookY: number;
 }
 
-const SCROLL_KEYFRAMES: readonly CameraKeyframe[] = [
-  // 0.00 — Hero: sculpture balanced slightly toward center-right behind asymmetric layout
-  { t: 0.0, azimuth: 0.48, elevation: 0.21, radius: 0.47, stageOffsetX: -0.045, lookY: 0.068 },
-  // 0.25 — Morning-to-Night Story: smooth orbit grazing the travertine plinth & stoneware lip
-  { t: 0.25, azimuth: 1.35, elevation: 0.175, radius: 0.43, stageOffsetX: 0.042, lookY: 0.062 },
-  // 0.50 — Menu Showcase: elevated barista close-up revealing espresso crema & brass spoon
-  { t: 0.5, azimuth: 2.15, elevation: 0.305, radius: 0.4, stageOffsetX: -0.036, lookY: 0.072 },
-  // 0.75 — Space Gallery & Guest Notes: serene side silhouette with tall steam plume
-  { t: 0.75, azimuth: 2.98, elevation: 0.195, radius: 0.49, stageOffsetX: 0.034, lookY: 0.074 },
-  // 1.00 — Visit & Footer: calm farewell three-quarter angle over beans & brushed handle
-  { t: 1.0, azimuth: 3.78, elevation: 0.235, radius: 0.46, stageOffsetX: 0.0, lookY: 0.065 },
-];
+const INITIAL_AZIMUTH = 0.45;
+const ORBIT_RIGHT_30_RAD = INITIAL_AZIMUTH + THREE.MathUtils.degToRad(30);
+const ORBIT_AROUND_RAD = ORBIT_RIGHT_30_RAD + THREE.MathUtils.degToRad(200);
+const REVEAL_AZIMUTH_RAD = ORBIT_AROUND_RAD + THREE.MathUtils.degToRad(32);
 
-// Pre-allocated scratch vectors — zero allocations inside useFrame
-const CAMERA_LOOK_TARGET = new THREE.Vector3(0, 0.068, 0);
-
-function smoothStepSample(a: number, b: number, u: number): number {
-  const s = u * u * (3 - 2 * u);
-  return a + (b - a) * s;
-}
-
-function sampleScrollKeyframes(progress: number) {
-  const p = THREE.MathUtils.clamp(progress, 0, 1);
-  let i = 0;
-  while (i < SCROLL_KEYFRAMES.length - 2 && p > SCROLL_KEYFRAMES[i + 1].t) {
-    i++;
-  }
-  const k0 = SCROLL_KEYFRAMES[i];
-  const k1 = SCROLL_KEYFRAMES[i + 1];
-  const span = Math.max(k1.t - k0.t, 0.0001);
-  const localT = THREE.MathUtils.clamp((p - k0.t) / span, 0, 1);
-
-  return {
-    azimuth: smoothStepSample(k0.azimuth, k1.azimuth, localT),
-    elevation: smoothStepSample(k0.elevation, k1.elevation, localT),
-    radius: smoothStepSample(k0.radius, k1.radius, localT),
-    stageOffsetX: smoothStepSample(k0.stageOffsetX, k1.stageOffsetX, localT),
-    lookY: smoothStepSample(k0.lookY, k1.lookY, localT),
-  };
-}
+const INITIAL_CHOREO_STATE: CameraChoreoState = {
+  azimuth: INITIAL_AZIMUTH,
+  elevation: 0.195,
+  radius: 0.5,
+  stageOffsetX: -0.042,
+  lookY: 0.068,
+};
 
 interface BackgroundSceneContentProps {
   isNight: boolean;
@@ -108,7 +79,7 @@ interface BackgroundSceneContentProps {
   pointerPosRef: MutableRefObject<{ x: number; y: number }>;
   pointerVelRef: MutableRefObject<{ x: number; y: number }>;
   scrollVelocityRef: MutableRefObject<number>;
-  scrollProgressRef: MutableRefObject<number>;
+  choreoRef: MutableRefObject<CameraChoreoState>;
   lastScrollActivityRef: MutableRefObject<number>;
 }
 
@@ -118,18 +89,21 @@ function BackgroundSceneContent({
   pointerPosRef,
   pointerVelRef,
   scrollVelocityRef,
-  scrollProgressRef,
+  choreoRef,
   lastScrollActivityRef,
 }: BackgroundSceneContentProps) {
   const gl = useThree((state) => state.gl);
   const size = useThree((state) => state.size);
 
+  const controlsRef = useRef<CameraControlsType | null>(null);
   const atmosphereMixRef = useRef<number>(isNight ? 1 : 0);
   const sculptureGroupRef = useRef<THREE.Group>(null);
   const smoothedPointerRef = useRef({ x: 0, y: 0 });
   const idleMixRef = useRef<number>(1);
   const idlePhaseRef = useRef<number>(0);
-  const smoothedScrollRef = useRef<number>(0);
+
+  // Smoothed camera rig state so transitions between scroll scrub and idle drift feel silky
+  const currentRigRef = useRef<CameraChoreoState>({ ...INITIAL_CHOREO_STATE });
 
   useEffect(() => {
     idlePhaseRef.current = Math.random() * 12.0;
@@ -154,10 +128,11 @@ function BackgroundSceneContent({
     };
   }, [gl, glbUrl]);
 
+  // Priority -2 runs before Drei CameraControls' own -1 update(delta),
+  // which in turn completes before AmbientLightDapple reads camera.position at priority 0.
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
-    const camDamp = reducedMotion ? 1 : 1 - Math.exp(-dt * 4.4);
-    const scrollDamp = reducedMotion ? 1 : 1 - Math.exp(-dt * 6.5);
+    const camDamp = reducedMotion ? 1 : 1 - Math.exp(-dt * 5.0);
 
     // Smooth pointer parallax & decay pointer velocity for steam deflection
     smoothedPointerRef.current.x +=
@@ -169,23 +144,30 @@ function BackgroundSceneContent({
     pointerVelRef.current.x *= 1 - velDecay;
     pointerVelRef.current.y *= 1 - velDecay;
 
-    // Smooth scroll progress
-    const targetProgress = scrollProgressRef.current;
-    smoothedScrollRef.current += (targetProgress - smoothedScrollRef.current) * scrollDamp;
+    const target = choreoRef.current;
+    const cur = currentRigRef.current;
 
-    // Determine whether user is idle (not actively scrolling)
+    const rigDelta =
+      Math.abs(target.azimuth - cur.azimuth) +
+      Math.abs(target.elevation - cur.elevation) +
+      Math.abs(target.radius - cur.radius);
+
+    cur.azimuth += (target.azimuth - cur.azimuth) * camDamp;
+    cur.elevation += (target.elevation - cur.elevation) * camDamp;
+    cur.radius += (target.radius - cur.radius) * camDamp;
+    cur.stageOffsetX += (target.stageOffsetX - cur.stageOffsetX) * camDamp;
+    cur.lookY += (target.lookY - cur.lookY) * camDamp;
+
+    // Detect idle state (~360ms after scroll settles)
     const msSinceScroll = performance.now() - lastScrollActivityRef.current;
     const isActivelyScrolling =
-      Math.abs(scrollVelocityRef.current) > 0.06 ||
-      Math.abs(targetProgress - smoothedScrollRef.current) > 0.002 ||
-      msSinceScroll < 360;
+      Math.abs(scrollVelocityRef.current) > 0.06 || rigDelta > 0.004 || msSinceScroll < 360;
 
     const targetIdleMix = reducedMotion ? 0 : isActivelyScrolling ? 0 : 1;
     const idleRate = isActivelyScrolling ? 5.2 : 1.15;
     idleMixRef.current +=
       (targetIdleMix - idleMixRef.current) * (1 - Math.exp(-dt * idleRate));
 
-    // Advance organic irrational-frequency phase when idle
     if (!reducedMotion && idleMixRef.current > 0.001) {
       idlePhaseRef.current += dt * idleMixRef.current * 0.28;
     }
@@ -193,7 +175,7 @@ function BackgroundSceneContent({
     const p = idlePhaseRef.current;
     const idleWeight = idleMixRef.current;
 
-    // Non-repeating multi-frequency organic wander using golden & Euler frequency ratios
+    // Slow, non-repeating randomized drift when user is not scrolling
     const wanderAzimuth =
       idleWeight *
       (Math.sin(p * 1.0) * 0.22 +
@@ -206,7 +188,6 @@ function BackgroundSceneContent({
     const wanderYaw =
       idleWeight * (Math.sin(p * 0.62 + 0.9) * 0.18 + Math.cos(p * 1.19) * 0.09);
 
-    const frame = sampleScrollKeyframes(smoothedScrollRef.current);
     const aspect = size.width / Math.max(size.height, 1);
     const isNarrow = aspect < 0.9;
     const narrowDistanceBoost = aspect < 1.15 ? (1.15 - aspect) * 0.24 : 0;
@@ -217,36 +198,46 @@ function BackgroundSceneContent({
       minHalfW / (Math.tan(THREE.MathUtils.degToRad(16)) * Math.max(aspect, 0.35));
 
     const finalAzimuth =
-      frame.azimuth + wanderAzimuth + smoothedPointerRef.current.x * 0.12;
+      cur.azimuth + wanderAzimuth + smoothedPointerRef.current.x * 0.11;
     const finalRadius =
-      Math.max(frame.radius + narrowDistanceBoost, minRadiusForWidth) + wanderRadius;
+      Math.max(cur.radius + narrowDistanceBoost, minRadiusForWidth) + wanderRadius;
     const finalElevation =
-      frame.elevation + wanderElevation - smoothedPointerRef.current.y * 0.024;
+      cur.elevation + wanderElevation - smoothedPointerRef.current.y * 0.022;
 
-    const camX = Math.sin(finalAzimuth) * finalRadius;
-    const camZ = Math.cos(finalAzimuth) * finalRadius;
-
-    // Keep centerpiece centered on mobile, gently offset left/right on wide screens
-    const targetOffsetX = isNarrow ? 0 : frame.stageOffsetX;
+    const targetOffsetX = isNarrow ? 0 : cur.stageOffsetX;
     const perpX = Math.cos(finalAzimuth) * targetOffsetX;
     const perpZ = -Math.sin(finalAzimuth) * targetOffsetX;
 
+    let camX: number;
+    let camY: number;
+    let camZ: number;
+    let lookX: number;
+    let lookY: number;
+    let lookZ: number;
+
     if (reducedMotion) {
-      const staticRadius = Math.max(0.47 + narrowDistanceBoost, minRadiusForWidth);
-      state.camera.position.set(
-        Math.sin(0.48) * staticRadius,
-        0.21,
-        Math.cos(0.48) * staticRadius,
-      );
-      CAMERA_LOOK_TARGET.set(0, 0.068, 0);
+      const staticRadius = Math.max(INITIAL_CHOREO_STATE.radius + narrowDistanceBoost, minRadiusForWidth);
+      camX = Math.sin(INITIAL_AZIMUTH) * staticRadius;
+      camY = INITIAL_CHOREO_STATE.elevation;
+      camZ = Math.cos(INITIAL_AZIMUTH) * staticRadius;
+      lookX = 0;
+      lookY = INITIAL_CHOREO_STATE.lookY;
+      lookZ = 0;
     } else {
-      state.camera.position.x += (camX + perpX - state.camera.position.x) * camDamp;
-      state.camera.position.y += (finalElevation - state.camera.position.y) * camDamp;
-      state.camera.position.z += (camZ + perpZ - state.camera.position.z) * camDamp;
-      CAMERA_LOOK_TARGET.set(perpX, frame.lookY, perpZ);
+      camX = Math.sin(finalAzimuth) * finalRadius + perpX;
+      camY = finalElevation;
+      camZ = Math.cos(finalAzimuth) * finalRadius + perpZ;
+      lookX = perpX;
+      lookY = cur.lookY;
+      lookZ = perpZ;
     }
 
-    state.camera.lookAt(CAMERA_LOOK_TARGET);
+    if (controlsRef.current) {
+      controlsRef.current.setLookAt(camX, camY, camZ, lookX, lookY, lookZ, false);
+    } else {
+      state.camera.position.set(camX, camY, camZ);
+      state.camera.lookAt(lookX, lookY, lookZ);
+    }
 
     if (sculptureGroupRef.current && !reducedMotion) {
       const targetRotY = wanderYaw + smoothedPointerRef.current.x * 0.075;
@@ -258,10 +249,12 @@ function BackgroundSceneContent({
       sculptureGroupRef.current.rotation.x +=
         (targetRotX - sculptureGroupRef.current.rotation.x) * camDamp;
     }
-  }, -1);
+  }, -2);
 
   return (
     <>
+      <CameraControls ref={controlsRef} makeDefault enabled={false} />
+
       <CafeStudioRig
         isNight={isNight}
         atmosphereMixRef={atmosphereMixRef}
@@ -307,33 +300,84 @@ export function BackgroundShowcaseCanvas() {
   const pointerPosRef = useRef({ x: 0, y: 0 });
   const pointerVelRef = useRef({ x: 0, y: 0 });
   const lastPointerRef = useRef<{ x: number; y: number; t: number } | null>(null);
-  const scrollProgressRef = useRef(0);
+  const choreoRef = useRef<CameraChoreoState>({ ...INITIAL_CHOREO_STATE });
   const lastScrollActivityRef = useRef(-1000);
 
   const [tabVisible, setTabVisible] = useState(() =>
     typeof document === 'undefined' ? true : document.visibilityState === 'visible',
   );
 
-  // Page-wide GSAP ScrollTrigger driving continuous camera choreography
+  // Page-wide 5-stage GSAP Timeline + ScrollTrigger camera choreography:
+  // 0–20% Slow dolly-in -> 20–40% Orbit right 30° -> 40–60% Move upward -> 60–80% Orbit around -> 80–100% Dolly-out + reveal
   useEffect(() => {
     if (reducedMotion) {
-      scrollProgressRef.current = 0;
+      choreoRef.current = { ...INITIAL_CHOREO_STATE };
       return;
     }
 
+    const proxy: CameraChoreoState = { ...INITIAL_CHOREO_STATE };
+
     const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: '#main-content',
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true,
-        onUpdate: (self) => {
-          if (Math.abs(self.progress - scrollProgressRef.current) > 0.0002) {
-            scrollProgressRef.current = self.progress;
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: '#main-content',
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.55,
+          onUpdate: () => {
+            choreoRef.current.azimuth = proxy.azimuth;
+            choreoRef.current.elevation = proxy.elevation;
+            choreoRef.current.radius = proxy.radius;
+            choreoRef.current.stageOffsetX = proxy.stageOffsetX;
+            choreoRef.current.lookY = proxy.lookY;
             lastScrollActivityRef.current = performance.now();
-          }
+          },
         },
       });
+
+      // 0–20%: Slow dolly-in toward cup & crema
+      tl.to(proxy, {
+        radius: 0.35,
+        stageOffsetX: -0.026,
+        duration: 0.2,
+        ease: 'power1.inOut',
+      })
+        // 20–40%: Orbit right 30°
+        .to(proxy, {
+          azimuth: ORBIT_RIGHT_30_RAD,
+          stageOffsetX: 0.024,
+          duration: 0.2,
+          ease: 'power1.inOut',
+        })
+        // 40–60%: Move camera upward (elevated barista inspection angle)
+        .to(proxy, {
+          elevation: 0.345,
+          radius: 0.365,
+          stageOffsetX: -0.024,
+          lookY: 0.058,
+          duration: 0.2,
+          ease: 'power1.inOut',
+        })
+        // 60–80%: Orbit around the sculpture (cup, handle, spoon & coffee beans)
+        .to(proxy, {
+          azimuth: ORBIT_AROUND_RAD,
+          elevation: 0.245,
+          radius: 0.415,
+          stageOffsetX: 0.026,
+          lookY: 0.068,
+          duration: 0.2,
+          ease: 'power1.inOut',
+        })
+        // 80–100%: Dolly-out + full architectural reveal
+        .to(proxy, {
+          radius: 0.57,
+          azimuth: REVEAL_AZIMUTH_RAD,
+          elevation: 0.215,
+          stageOffsetX: 0,
+          lookY: 0.078,
+          duration: 0.2,
+          ease: 'power1.out',
+        });
     });
 
     return () => ctx.revert();
@@ -401,7 +445,7 @@ export function BackgroundShowcaseCanvas() {
           shadows
           dpr={[1, 1.5]}
           frameloop={frameloop}
-          camera={{ position: [0.22, 0.21, 0.42], fov: 32, near: 0.03, far: 12 }}
+          camera={{ position: [0.22, 0.195, 0.45], fov: 32, near: 0.03, far: 12 }}
           gl={{
             antialias: true,
             alpha: true,
@@ -416,7 +460,7 @@ export function BackgroundShowcaseCanvas() {
             pointerPosRef={pointerPosRef}
             pointerVelRef={pointerVelRef}
             scrollVelocityRef={scrollVelocityRef}
-            scrollProgressRef={scrollProgressRef}
+            choreoRef={choreoRef}
             lastScrollActivityRef={lastScrollActivityRef}
           />
         </Canvas>
