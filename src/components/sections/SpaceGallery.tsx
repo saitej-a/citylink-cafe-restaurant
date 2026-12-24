@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight, MoveHorizontal } from 'lucide-react';
@@ -47,6 +47,7 @@ function SpaceCardArtwork({
   tag: string;
 }) {
   const isDarkSurface = slot.id === 'brass-pendants';
+  const [imgFailed, setImgFailed] = useState(false);
 
   return (
     <article
@@ -56,12 +57,13 @@ function SpaceCardArtwork({
         color: isDarkSurface ? '#F2EAE0' : '#1B1613',
       }}
     >
-      {slot.photoUrl ? (
+      {slot.photoUrl && !imgFailed ? (
         <img
           src={slot.photoUrl}
           alt={title}
           loading="lazy"
           draggable={false}
+          onError={() => setImgFailed(true)}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
         />
       ) : (
@@ -104,13 +106,22 @@ function SpaceCardArtwork({
         <span
           className="rounded-full px-3 py-1 backdrop-blur-sm"
           style={{
-            backgroundColor: isDarkSurface ? 'rgba(20,17,15,0.65)' : 'rgba(243,236,225,0.82)',
-            border: `1px solid ${slot.accentHex}55`,
+            backgroundColor: slot.photoUrl || isDarkSurface ? 'rgba(20,17,15,0.72)' : 'rgba(243,236,225,0.85)',
+            color: slot.photoUrl || isDarkSurface ? '#F2EAE0' : '#1B1613',
+            border: `1px solid ${slot.accentHex}66`,
           }}
         >
           {tag}
         </span>
-        <span style={{ opacity: 0.72 }}>0{index + 1}</span>
+        <span
+          className={
+            slot.photoUrl
+              ? 'rounded-full bg-[#14110F]/72 px-2.5 py-0.5 text-[#F2EAE0] backdrop-blur-sm'
+              : 'opacity-72'
+          }
+        >
+          0{index + 1}
+        </span>
       </div>
 
       {/* Bottom Editorial Caption */}

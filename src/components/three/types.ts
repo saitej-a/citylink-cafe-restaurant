@@ -15,23 +15,6 @@ export interface CafePBRMaterials {
   roastedBean: THREE.MeshStandardMaterial;
 }
 
-export interface HospitalityPBRMaterials extends CafePBRMaterials {
-  /** Clear physical glassware with subtle micro-condensation bump map */
-  condensationGlass: THREE.MeshPhysicalMaterial;
-  /** Swirled caramel-and-espresso iced coffee liquid */
-  icedLatteLiquid: THREE.MeshPhysicalMaterial;
-  /** Frosted translucent ice cube material */
-  iceCube: THREE.MeshPhysicalMaterial;
-  /** Rich dark chocolate ganache & baked pastry surface */
-  pastryGanache: THREE.MeshPhysicalMaterial;
-  /** Warm herb-infused pasta & toasted bread surface */
-  pastaRigatoni: THREE.MeshStandardMaterial;
-  /** Fresh basil / botanical garnish material */
-  botanicalLeaf: THREE.MeshStandardMaterial;
-  /** Warm glowing tungsten pendant filament */
-  warmFilamentGlow: THREE.MeshStandardMaterial;
-}
-
 export interface CafeHeroMetrics {
   /** Exact Y coordinate (in meters, local to assembly) of the espresso crema surface where steam originates */
   steamOriginY: number;

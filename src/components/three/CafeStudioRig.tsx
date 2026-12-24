@@ -1,5 +1,5 @@
-import { useRef, type MutableRefObject } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useEffect, useRef, type MutableRefObject } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
 import { ContactShadows, Environment, Lightformer } from '@react-three/drei';
 import { EffectComposer, ToneMapping, Vignette } from '@react-three/postprocessing';
 import { ToneMappingMode } from 'postprocessing';
@@ -30,10 +30,15 @@ export function CafeStudioRig({
   atmosphereMixRef,
   reducedMotion = false,
 }: CafeStudioRigProps) {
+  const invalidate = useThree((state) => state.invalidate);
   const keyLightRef = useRef<THREE.DirectionalLight>(null);
   const fillLightRef = useRef<THREE.DirectionalLight>(null);
   const rimLightRef = useRef<THREE.DirectionalLight>(null);
   const ambientLightRef = useRef<THREE.AmbientLight>(null);
+
+  useEffect(() => {
+    invalidate();
+  }, [isNight, reducedMotion, invalidate]);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -167,13 +172,13 @@ export function CafeStudioRig({
         blur={2.4}
         far={0.22}
         resolution={512}
-        frames={4}
+        frames={1}
         opacity={isNight ? 0.55 : 0.42}
         color="#1A130E"
       />
 
-      {/* Restrained Postprocessing with MSAA, ACES Filmic ToneMapping + Subtle Vignette */}
-      <EffectComposer multisampling={4}>
+      {/* Restrained Postprocessing with ACES Filmic ToneMapping + Subtle Vignette */}
+      <EffectComposer multisampling={0}>
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
         <Vignette eskil={false} offset={0.24} darkness={0.32} />
       </EffectComposer>

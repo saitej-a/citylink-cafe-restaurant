@@ -6,7 +6,6 @@ import { useLanguage } from '@/i18n';
 import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
 import { TextReveal } from '@/components/ui/TextReveal';
-import { StoryChapterCanvas } from '@/components/three/StoryChapterCanvas';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -208,29 +207,41 @@ export function AtmosphereStory() {
               </div>
             </div>
 
-            {/* Right: Live 3D Scroll-Morphing Story Stage */}
+            {/* Right: Authentic CityLink Chapter Photograph */}
             <div className="col-span-6">
-              <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/42">
-                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 pt-5 font-mono-meta text-[10.5px] uppercase tracking-[0.14em] text-[var(--ink-muted)]">
-                  <span>CITYLINK · SAPTHAGIRI COLONY</span>
-                  <span className="rounded-full hairline-border bg-[var(--bg-primary)]/80 px-2.5 py-0.5 text-[var(--ink-primary)]">
+              <div className="relative aspect-[4/4.2] w-full overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/65">
+                {currentTheme.photoUrl && (
+                  <img
+                    key={currentTheme.photoUrl}
+                    src={currentTheme.photoUrl}
+                    alt={currentChapter.title}
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.style.display = 'none';
+                    }}
+                    className="h-full w-full object-cover transition-opacity duration-500"
+                  />
+                )}
+
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(to bottom, rgba(20,17,15,0.48) 0%, rgba(20,17,15,0.04) 36%, rgba(20,17,15,0.10) 64%, rgba(20,17,15,0.72) 100%)',
+                  }}
+                />
+
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-6 pt-5 font-mono-meta text-[10.5px] uppercase tracking-[0.14em] text-[#F2EAE0]">
+                  <span className="rounded-full bg-[#14110F]/68 px-3 py-1 backdrop-blur-sm">
+                    CITYLINK · SAPTHAGIRI COLONY
+                  </span>
+                  <span className="rounded-full bg-[#14110F]/68 px-2.5 py-0.5 text-[#F2EAE0] backdrop-blur-sm">
                     {currentChapter.index} / 03
                   </span>
                 </div>
 
-                {currentTheme.photoUrl ? (
-                  <img
-                    src={currentTheme.photoUrl}
-                    alt={currentChapter.title}
-                    loading="lazy"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <StoryChapterCanvas activeChapter={activeChapter} className="h-full w-full" />
-                )}
-
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between px-6 pb-5 font-mono-meta text-[10.5px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
-                  <span className="text-[var(--accent-primary)]">{currentChapter.kelvinLabel}</span>
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between px-6 pb-5 font-mono-meta text-[10.5px] uppercase tracking-[0.12em] text-[#F2EAE0]">
+                  <span className="text-[#E7C893]">{currentChapter.kelvinLabel}</span>
                   <span>{currentChapter.timeWindow}</span>
                 </div>
               </div>
@@ -286,25 +297,35 @@ export function AtmosphereStory() {
           })}
         </div>
 
-        {/* Single Shared Mobile 3D Stage */}
-        <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/42 touch-pan-y">
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3.5 font-mono-meta text-[10px] uppercase tracking-[0.13em] text-[var(--ink-muted)]">
-            <span>{mobileActive.kelvinLabel}</span>
-            <span>{mobileActive.index} / 03</span>
-          </div>
-
-          {mobilePhotoUrl ? (
+        {/* Mobile Google Maps Chapter Stage */}
+        <div className="relative aspect-[4/3.6] w-full overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/65 touch-pan-y">
+          {mobilePhotoUrl && (
             <img
               src={mobilePhotoUrl}
               alt={mobileActive.title}
               loading="lazy"
               className="h-full w-full object-cover"
             />
-          ) : (
-            <StoryChapterCanvas activeChapter={mobileChapter} className="h-full w-full" />
           )}
 
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between px-4 pb-3.5 font-mono-meta text-[10px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'linear-gradient(to bottom, rgba(20,17,15,0.48) 0%, rgba(20,17,15,0.04) 36%, rgba(20,17,15,0.10) 64%, rgba(20,17,15,0.72) 100%)',
+            }}
+          />
+
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3.5 font-mono-meta text-[10px] uppercase tracking-[0.13em] text-[#F2EAE0]">
+            <span className="rounded-full bg-[#14110F]/68 px-2.5 py-0.5 backdrop-blur-sm">
+              {mobileActive.kelvinLabel}
+            </span>
+            <span className="rounded-full bg-[#14110F]/68 px-2.5 py-0.5 backdrop-blur-sm">
+              {mobileActive.index} / 03
+            </span>
+          </div>
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex items-center justify-between px-4 pb-3.5 font-mono-meta text-[10px] uppercase tracking-[0.1em] text-[#F2EAE0]">
             <span>{mobileActive.timeWindow}</span>
             <span>{CITYLINK_CONFIG.location.city}</span>
           </div>

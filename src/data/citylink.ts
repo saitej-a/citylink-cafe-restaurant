@@ -5,6 +5,16 @@ import type {
   MenuItemId,
   SpaceGalleryCardId,
 } from '@/i18n/types';
+import dayEntrancePhoto from '@/assets/maps/01-day-entrance.jpg';
+import thatchedSeatingPhoto from '@/assets/maps/02-thatched-seating.jpg';
+import photoStandeePhoto from '@/assets/maps/03-photo-standee.jpg';
+import printedMenu1Photo from '@/assets/maps/04-printed-menu-1.jpg';
+import outdoorShelterPhoto from '@/assets/maps/05-outdoor-shelter.jpg';
+import nightExteriorPhoto from '@/assets/maps/06-night-exterior.jpg';
+import telanganaSpecialsPhoto from '@/assets/maps/07-telangana-specials.jpg';
+import printedMenu2Photo from '@/assets/maps/08-printed-menu-2.jpg';
+import shelterCourtyardPhoto from '@/assets/maps/09-shelter-courtyard.jpg';
+import serviceCounterPhoto from '@/assets/maps/10-service-counter.jpg';
 
 /**
  * Verified Ground Truth & Owner-Verification Configuration
@@ -68,10 +78,14 @@ export interface CityLinkConfig {
     menuCategoryGlbs: Partial<Record<Exclude<MenuCategoryId, 'all'>, string | null>>;
   };
   storyVisuals: {
-    // TODO: VERIFY real @citylink_cafe_and_restaurant photo URLs for each chapter (null = architectural scene card)
     morningPhotoUrl: string | null;
     afternoonPhotoUrl: string | null;
     eveningPhotoUrl: string | null;
+  };
+  heroVisuals: {
+    dayPhotoUrl: string;
+    nightPhotoUrl: string;
+    entrancePhotoUrl: string;
   };
 }
 
@@ -90,17 +104,16 @@ export const CITYLINK_CONFIG: CityLinkConfig = {
     city: 'Karimnagar',
     state: 'Telangana',
     postalCode: '505001',
-    vicinity: 'Hasnapur / Bypass Road vicinity',
-    coordinatesLabel: '18.4386° N, 79.1288° E',
-    // TODO: VERIFY exact Google Maps Place URL before launch
+    vicinity: 'Redhills / Sapthagiri Colony · Bypass Road',
+    coordinatesLabel: '18.4172° N, 79.1144° E',
     mapsUrl:
-      'https://www.google.com/maps/search/?api=1&query=CityLink+Cafe+and+Restaurant+Sapthagiri+Colony+Karimnagar+Telangana+505001',
+      'https://www.google.com/maps/place/CityLink+Caf%C3%A9+and+Restaurant/@18.417176,79.1118226,17z/data=!3m1!4b1!4m6!3m5!1s0x3bccd90033e9911f:0xbb3143b701b516f0!8m2!3d18.417176!4d79.1143975!16s%2Fg%2F11y16_fs2d',
   },
   contact: {
-    // TODO: VERIFY official WhatsApp reservation number before launch
-    whatsappDigits: '910000000000',
-    whatsappDisplay: '+91 XXXXX XXXXX',
-    phoneDisplay: '+91 XXXXX XXXXX',
+    // TODO: VERIFY WhatsApp booking confirmation preference with owner
+    whatsappDigits: '919676192461',
+    whatsappDisplay: '+91 96761 92461',
+    phoneDisplay: '+91 96761 92461',
   },
   hours: {
     // TODO: VERIFY daily opening & closing hours with owner (default 8:30 AM – 11:30 PM IST)
@@ -120,9 +133,14 @@ export const CITYLINK_CONFIG: CityLinkConfig = {
     },
   },
   storyVisuals: {
-    morningPhotoUrl: null,
-    afternoonPhotoUrl: null,
-    eveningPhotoUrl: null,
+    morningPhotoUrl: dayEntrancePhoto,
+    afternoonPhotoUrl: shelterCourtyardPhoto,
+    eveningPhotoUrl: nightExteriorPhoto,
+  },
+  heroVisuals: {
+    dayPhotoUrl: dayEntrancePhoto,
+    nightPhotoUrl: nightExteriorPhoto,
+    entrancePhotoUrl: dayEntrancePhoto,
   },
 };
 
@@ -155,7 +173,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'quick-bite'],
     prepMinutes: 4,
     accentHex: '#B55635',
-    photoUrl: null,
+    photoUrl: photoStandeePhoto,
   },
   {
     id: 'cinnamon-cortado',
@@ -166,7 +184,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'chef-pick'],
     prepMinutes: 5,
     accentHex: '#C9A46B',
-    photoUrl: null,
+    photoUrl: printedMenu1Photo,
   },
   {
     id: 'hazelnut-latte',
@@ -177,7 +195,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg'],
     prepMinutes: 6,
     accentHex: '#A77449',
-    photoUrl: null,
+    photoUrl: serviceCounterPhoto,
   },
   {
     id: 'filter-kaapi-reserve',
@@ -188,7 +206,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'quick-bite'],
     prepMinutes: 4,
     accentHex: '#8C5230',
-    photoUrl: null,
+    photoUrl: dayEntrancePhoto,
   },
 
   // Cold Brews & Iced Coffee
@@ -201,7 +219,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'chef-pick'],
     prepMinutes: 5,
     accentHex: '#6F4E37',
-    photoUrl: null,
+    photoUrl: photoStandeePhoto,
   },
   {
     id: 'orange-zest-tonic',
@@ -212,7 +230,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg'],
     prepMinutes: 5,
     accentHex: '#C86440',
-    photoUrl: null,
+    photoUrl: printedMenu2Photo,
   },
   {
     id: 'biscoff-frappe',
@@ -223,7 +241,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'chef-pick'],
     prepMinutes: 6,
     accentHex: '#B67B44',
-    photoUrl: null,
+    photoUrl: printedMenu1Photo,
   },
   {
     id: 'iced-hibiscus-tea',
@@ -234,7 +252,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'quick-bite'],
     prepMinutes: 4,
     accentHex: '#9C4146',
-    photoUrl: null,
+    photoUrl: printedMenu2Photo,
   },
 
   // Continental Plates
@@ -247,7 +265,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'chef-pick'],
     prepMinutes: 15,
     accentHex: '#303B31',
-    photoUrl: null,
+    photoUrl: telanganaSpecialsPhoto,
   },
   {
     id: 'arrabbiata-rigatoni',
@@ -258,7 +276,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg'],
     prepMinutes: 14,
     accentHex: '#B55635',
-    photoUrl: null,
+    photoUrl: thatchedSeatingPhoto,
   },
   {
     id: 'herb-grilled-chicken',
@@ -269,7 +287,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['chef-pick'],
     prepMinutes: 18,
     accentHex: '#8E5835',
-    photoUrl: null,
+    photoUrl: telanganaSpecialsPhoto,
   },
   {
     id: 'truffle-mushroom-toast',
@@ -280,7 +298,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'quick-bite'],
     prepMinutes: 10,
     accentHex: '#7A634E',
-    photoUrl: null,
+    photoUrl: shelterCourtyardPhoto,
   },
 
   // Bakery & Quick Bites
@@ -293,7 +311,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'quick-bite'],
     prepMinutes: 8,
     accentHex: '#C86440',
-    photoUrl: null,
+    photoUrl: printedMenu2Photo,
   },
   {
     id: 'pesto-paneer-panini',
@@ -304,7 +322,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'quick-bite'],
     prepMinutes: 10,
     accentHex: '#3B4A3C',
-    photoUrl: null,
+    photoUrl: printedMenu1Photo,
   },
   {
     id: 'warm-fudge-brownie',
@@ -315,7 +333,7 @@ export const MENU_ITEMS: readonly MenuItemConfig[] = [
     tags: ['veg', 'chef-pick'],
     prepMinutes: 6,
     accentHex: '#4E3326',
-    photoUrl: null,
+    photoUrl: serviceCounterPhoto,
   },
 ] as const;
 
@@ -324,7 +342,6 @@ export interface SpaceGallerySlotConfig {
   aspectClass: string;
   accentHex: string;
   surfaceHex: string;
-  /** // TODO: VERIFY real @citylink_cafe_and_restaurant photo URL (null = architectural space artwork) */
   photoUrl: string | null;
 }
 
@@ -334,35 +351,35 @@ export const SPACE_GALLERY_SLOTS: readonly SpaceGallerySlotConfig[] = [
     aspectClass: 'w-[78vw] sm:w-[380px] lg:w-[420px] aspect-[4/4.6]',
     accentHex: '#B55635',
     surfaceHex: '#E5D8C5',
-    photoUrl: null,
+    photoUrl: serviceCounterPhoto,
   },
   {
     id: 'window-tables',
     aspectClass: 'w-[78vw] sm:w-[420px] lg:w-[470px] aspect-[5/4]',
     accentHex: '#303B31',
     surfaceHex: '#DDE0D5',
-    photoUrl: null,
+    photoUrl: shelterCourtyardPhoto,
   },
   {
     id: 'outdoor-patio',
     aspectClass: 'w-[78vw] sm:w-[360px] lg:w-[390px] aspect-[4/5]',
     accentHex: '#8E5835',
     surfaceHex: '#E7DAC6',
-    photoUrl: null,
+    photoUrl: outdoorShelterPhoto,
   },
   {
     id: 'brass-pendants',
     aspectClass: 'w-[78vw] sm:w-[430px] lg:w-[480px] aspect-[16/11]',
     accentHex: '#C9A46B',
     surfaceHex: '#231C18',
-    photoUrl: null,
+    photoUrl: thatchedSeatingPhoto,
   },
   {
     id: 'group-table',
     aspectClass: 'w-[78vw] sm:w-[380px] lg:w-[420px] aspect-[4/4.5]',
     accentHex: '#C86440',
     surfaceHex: '#EADCCB',
-    photoUrl: null,
+    photoUrl: nightExteriorPhoto,
   },
 ] as const;
 

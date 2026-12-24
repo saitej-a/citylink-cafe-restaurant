@@ -181,6 +181,7 @@ export function AmbientLightDapple({
     setResources({ geometry, material });
 
     return () => {
+      setResources(null);
       materialRef.current = null;
       geometry.dispose();
       material.dispose();

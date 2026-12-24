@@ -218,6 +218,7 @@ export function VolumetricSteam({
     setResources({ geometry, materials });
 
     return () => {
+      setResources(null);
       materialsRef.current = [];
       geometry.dispose();
       for (const mat of materials) {

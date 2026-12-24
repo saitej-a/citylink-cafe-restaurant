@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CafePBRMaterials } from '../types';
 
-const TEX_SIZE = 512;
+const TEX_SIZE = 256;
 
 interface RGB {
   r: number;

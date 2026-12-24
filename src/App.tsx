@@ -7,7 +7,7 @@ import { EditorialHeader } from '@/components/layout/EditorialHeader';
 import { Footer } from '@/components/layout/Footer';
 import { CustomCursor } from '@/components/ui/CustomCursor';
 import { Preloader } from '@/components/ui/Preloader';
-import { AmbientPageShaderCanvas } from '@/components/three/AmbientPageShaderCanvas';
+import { BackgroundShowcaseCanvas } from '@/components/three/BackgroundShowcaseCanvas';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { AtmosphereStory } from '@/components/sections/AtmosphereStory';
 import { MenuSection } from '@/components/sections/MenuSection';
@@ -24,7 +24,7 @@ function CityLinkExperience() {
   const closeReservation = useCallback(() => setReservationOpen(false), []);
 
   return (
-    <div id="top" className="relative min-h-screen bg-[var(--bg-primary)] text-[var(--ink-primary)]">
+    <div id="top" className="relative min-h-screen text-[var(--ink-primary)]">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-[var(--ink-primary)] focus:px-4 focus:py-2 focus:text-xs focus:text-[var(--bg-primary)]"
@@ -32,7 +32,7 @@ function CityLinkExperience() {
         {t.common.skipToContent}
       </a>
 
-      <AmbientPageShaderCanvas />
+      <BackgroundShowcaseCanvas />
       <div className="film-grain" aria-hidden="true" />
       <CustomCursor />
       <Preloader />
@@ -47,7 +47,7 @@ function CityLinkExperience() {
         <VisitAndBook onOpenReservation={openReservation} />
       </main>
 
-      <div className="relative z-10">
+      <div className="relative z-10 bg-[var(--bg-primary)]/78 backdrop-blur-[2px]">
         <Footer />
       </div>
 

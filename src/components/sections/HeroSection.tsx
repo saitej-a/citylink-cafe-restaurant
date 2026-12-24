@@ -1,17 +1,11 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowDownRight, ArrowUpRight, MapPin } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, MapPin, Star } from 'lucide-react';
 import { CITYLINK_CONFIG } from '@/data/citylink';
 import { useLanguage } from '@/i18n';
 import { useAtmosphere } from '@/context/AtmosphereContext';
-import { useReducedMotion } from '@/hooks/useReducedMotion';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
 import { MagneticButton } from '@/components/ui/MagneticButton';
 import { TextReveal } from '@/components/ui/TextReveal';
-import { CafeHeroCanvas } from '@/components/three/CafeHeroCanvas';
-
-gsap.registerPlugin(ScrollTrigger);
 
 interface HeroSectionProps {
   onReserveClick?: () => void;
@@ -19,40 +13,20 @@ interface HeroSectionProps {
 
 export function HeroSection({ onReserveClick }: HeroSectionProps) {
   const { lang, t } = useLanguage();
-  const { atmosphere } = useAtmosphere();
-  const reducedMotion = useReducedMotion();
+  const { atmosphere, isNight } = useAtmosphere();
   const { scrollTo } = useSmoothScroll();
 
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const heroScrollProgressRef = useRef<number>(0);
+  const heroPhotoUrl = isNight
+    ? CITYLINK_CONFIG.heroVisuals.nightPhotoUrl
+    : CITYLINK_CONFIG.heroVisuals.dayPhotoUrl;
+  const [imgFailed, setImgFailed] = useState(false);
 
   useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || reducedMotion) {
-      heroScrollProgressRef.current = 0;
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      ScrollTrigger.create({
-        trigger: section,
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.35,
-        onUpdate: (self) => {
-          heroScrollProgressRef.current = self.progress;
-        },
-      });
-    }, sectionRef);
-
-    return () => {
-      ctx.revert();
-    };
-  }, [reducedMotion]);
+    setImgFailed(false);
+  }, [heroPhotoUrl]);
 
   return (
     <section
-      ref={sectionRef}
       className="relative mx-auto flex min-h-[calc(100svh-72px)] max-w-[1440px] flex-col justify-between px-4 py-4 sm:px-6 sm:py-10 lg:px-10 lg:py-12"
     >
       {/* Top Corner Metadata */}
@@ -75,9 +49,9 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
         </div>
       </div>
 
-      {/* Asymmetric Editorial Typography + Live 3D WebGL Stage */}
+      {/* Asymmetric Editorial Typography + Authentic Google Maps Venue Visual */}
       <div className="my-auto grid grid-cols-1 items-center gap-5 py-5 sm:gap-8 sm:py-8 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-6 space-y-4 sm:space-y-6">
+        <div className="lg:col-span-6 space-y-4 sm:space-y-6 rounded-2xl bg-[var(--bg-primary)]/45 p-3 sm:p-4 backdrop-blur-[2px]">
           <h1 className="hero-display font-display text-[var(--ink-primary)]">
             <TextReveal key={`h1-l1-${lang}`} trigger="mount" delay={0.05} splitBy="lines">
               {t.heroPreview.headlineLine1}
@@ -121,7 +95,7 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
                   scrollTo('#visit-book', { offset: -84 });
                 }
               }}
-              className="rounded-full hairline-border bg-[var(--bg-elevated)]/60 px-4.5 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+              className="rounded-full hairline-border bg-[var(--bg-elevated)]/78 px-4.5 py-2.5 sm:px-6 sm:py-3.5 text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
             >
               <span>{t.heroPreview.secondaryCta}</span>
               <ArrowUpRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[var(--accent-primary)]" />
@@ -139,18 +113,38 @@ export function HeroSection({ onReserveClick }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* Live 3D WebGL Stage with Scroll-Driven Camera Orbit */}
+        {/* Real Google Maps Venue Photograph Frame */}
         <div className="lg:col-span-6">
-          <div className="relative flex aspect-[4/3.65] sm:aspect-[4/3.8] lg:aspect-[4/4.15] w-full flex-col overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/38 touch-pan-y">
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3.5 sm:px-6 sm:pt-5 font-mono-meta text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] text-[var(--ink-muted)]">
-              <span>{atmosphere === 'day' ? '5400K · Daylight' : '2700K · Tungsten'}</span>
-              <span>KARIMNAGAR · 18.43° N</span>
+          <div className="group relative flex aspect-[4/3.65] sm:aspect-[4/3.8] lg:aspect-[4/4.15] w-full flex-col overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/60">
+            {!imgFailed && (
+              <img
+                src={heroPhotoUrl}
+                alt={`${CITYLINK_CONFIG.brand.nameEn} — ${CITYLINK_CONFIG.location.colony}`}
+                onError={() => setImgFailed(true)}
+                className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+            )}
+
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(to bottom, rgba(20,17,15,0.52) 0%, rgba(20,17,15,0.06) 35%, rgba(20,17,15,0.12) 65%, rgba(20,17,15,0.72) 100%)',
+              }}
+            />
+
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3.5 sm:px-6 sm:pt-5 font-mono-meta text-[10px] sm:text-[10.5px] uppercase tracking-[0.13em] text-[#F2EAE0]">
+              <span className="rounded-full bg-[#14110F]/65 px-2.5 py-1 backdrop-blur-sm">
+                {atmosphere === 'day' ? 'Sapthagiri Colony · Courtyard' : 'Karimnagar · Night Glow'}
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-[#14110F]/65 px-2.5 py-1 backdrop-blur-sm">
+                <Star className="h-3 w-3 fill-[#C9A46B] text-[#C9A46B]" />
+                {CITYLINK_CONFIG.brand.rating} · Google Maps
+              </span>
             </div>
 
-            <CafeHeroCanvas scrollProgressRef={heroScrollProgressRef} className="h-full w-full" />
-
-            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-4 pb-3.5 sm:px-6 sm:pb-5 font-mono-meta text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.1em] text-[var(--ink-muted)]">
-              <span>{t.heroPreview.orbitCue}</span>
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center justify-between gap-2 px-4 pb-3.5 sm:px-6 sm:pb-5 font-mono-meta text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.1em] text-[#F2EAE0]/90">
+              <span>{CITYLINK_CONFIG.location.vicinity}</span>
               <span className="hidden sm:inline">{CITYLINK_CONFIG.hours.displayEn}</span>
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowUpRight, ChevronDown, Clock, Minus, Plus, RotateCw, Sparkles, Trash2 } from 'lucide-react';
+import { ArrowUpRight, ChevronDown, Clock, Minus, Plus, Sparkles, Trash2 } from 'lucide-react';
 import {
   MENU_CATEGORY_ORDER,
   MENU_FILTER_ORDER,
@@ -14,7 +14,6 @@ import { MagneticButton } from '@/components/ui/MagneticButton';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { MenuDishCanvas } from '@/components/three/MenuDishCanvas';
 
 interface MenuSectionProps {
   onCarryToBooking?: () => void;
@@ -196,34 +195,38 @@ export function MenuSection({ onCarryToBooking }: MenuSectionProps) {
 
       {/* Asymmetric Split: Interactive 3D Dish Tasting Stage (Left) + Menu Ledger (Right) */}
       <div className="grid grid-cols-1 gap-8 pt-8 lg:grid-cols-12 lg:gap-10">
-        {/* Live 3D Tasting Stage */}
+        {/* Live Tasting Stage */}
         <div className="lg:col-span-5">
-          <div className="lg:sticky lg:top-[92px] overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/48">
+          <div className="lg:sticky lg:top-[92px] overflow-hidden rounded-2xl hairline-border bg-[var(--bg-elevated)]/78 backdrop-blur-sm">
             <div className="relative aspect-[4/3.1] sm:aspect-[16/10] lg:aspect-[4/3.75] w-full overflow-hidden touch-pan-y">
               <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 pt-3.5 sm:px-5 sm:pt-4 font-mono-meta text-[10px] uppercase tracking-[0.13em]">
-                <Badge variant="outline" className="bg-[var(--bg-primary)]/85 text-[var(--ink-primary)]">
+                <Badge variant="outline" className="bg-[var(--bg-primary)]/90 text-[var(--ink-primary)] backdrop-blur-sm">
                   {t.menu.categories[activeStageItem.category]}
                 </Badge>
-                <span className="inline-flex items-center gap-1 rounded-full hairline-border bg-[var(--bg-primary)]/85 px-2.5 py-0.5 text-[var(--ink-muted)]">
-                  <RotateCw className="h-3 w-3 text-[var(--accent-primary)]" />
-                  3D
+                <span className="rounded-full bg-[#14110F]/70 px-2.5 py-0.5 text-[#F2EAE0] backdrop-blur-sm">
+                  Google Maps
                 </span>
               </div>
 
-              {activeStageItem.photoUrl ? (
+              {activeStageItem.photoUrl && (
                 <img
+                  key={activeStageItem.id}
                   src={activeStageItem.photoUrl}
                   alt={stageLocalized.name}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              ) : (
-                <MenuDishCanvas
-                  category={activeStageItem.category}
-                  dishId={activeStageItem.id}
-                  className="h-full w-full"
+                  decoding="async"
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                  }}
+                  className="h-full w-full object-cover transition-transform duration-500"
                 />
               )}
+              <div
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to bottom, rgba(20,17,15,0.28) 0%, transparent 40%, rgba(20,17,15,0.35) 100%)',
+                }}
+              />
             </div>
 
             <div className="space-y-3 p-5 sm:p-6 hairline-t bg-[var(--bg-primary)]/70">
