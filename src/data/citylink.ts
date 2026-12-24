@@ -65,6 +65,7 @@ export interface CityLinkConfig {
   assets3d: {
     // Drop-in GLB path overrides for Phase 2 ModelSlot.tsx (null = use sculpted procedural CAD geometry)
     heroCenterpieceGlb: string | null;
+    menuCategoryGlbs: Partial<Record<Exclude<MenuCategoryId, 'all'>, string | null>>;
   };
   storyVisuals: {
     // TODO: VERIFY real @citylink_cafe_and_restaurant photo URLs for each chapter (null = architectural scene card)
@@ -111,6 +112,12 @@ export const CITYLINK_CONFIG: CityLinkConfig = {
   },
   assets3d: {
     heroCenterpieceGlb: null,
+    menuCategoryGlbs: {
+      'espresso-bar': null,
+      'cold-brews': null,
+      'continental-plates': null,
+      'bakery-bites': null,
+    },
   },
   storyVisuals: {
     morningPhotoUrl: null,

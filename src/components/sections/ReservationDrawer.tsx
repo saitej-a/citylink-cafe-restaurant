@@ -4,6 +4,17 @@ import { CITYLINK_CONFIG } from '@/data/citylink';
 import { useLanguage } from '@/i18n';
 import { useTableShortlist } from '@/context/TableShortlistContext';
 import { useSmoothScroll } from '@/components/providers/SmoothScrollProvider';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
 
 interface ReservationDrawerProps {
   open: boolean;
@@ -49,20 +60,10 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
   useEffect(() => {
     if (!open) return;
     lenis?.stop();
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-
     return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      document.body.style.overflow = prevOverflow;
       lenis?.start();
     };
-  }, [open, onClose, lenis]);
+  }, [open, lenis]);
 
   const whatsappMessage = useMemo(() => {
     const lines: string[] = [
@@ -120,43 +121,25 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
     }
   };
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-[80] flex justify-end bg-black/55 backdrop-blur-xs"
-      role="presentation"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="reservation-drawer-title"
-        onClick={(e) => e.stopPropagation()}
-        className="flex h-[100dvh] w-full max-w-lg flex-col bg-[var(--bg-primary)] text-[var(--ink-primary)] hairline-border shadow-2xl"
-      >
-        {/* Header */}
-        <div className="flex items-start justify-between gap-4 px-5 py-4 sm:px-7 sm:py-5 hairline-b">
+    <Sheet open={open} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
+      <SheetContent>
+        <SheetHeader>
           <div>
-            <h2 id="reservation-drawer-title" className="font-display text-2xl sm:text-3xl">
-              {t.reservation.drawerTitle}
-            </h2>
-            <p className="mt-1 text-xs sm:text-sm text-[var(--ink-muted)]">
-              {t.reservation.drawerSubtitle}
-            </p>
+            <SheetTitle>{t.reservation.drawerTitle}</SheetTitle>
+            <SheetDescription>{t.reservation.drawerSubtitle}</SheetDescription>
           </div>
-          <button
-            type="button"
-            aria-label={t.reservation.closeAria}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClose();
-            }}
-            className="relative z-20 flex h-11 w-11 shrink-0 items-center justify-center rounded-full hairline-border bg-[var(--bg-elevated)]/70 text-[var(--ink-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+          <SheetClose asChild>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t.reservation.closeAria}
+              className="h-11 w-11 shrink-0"
+            >
+              <X className="h-4 w-4" />
+            </Button>
+          </SheetClose>
+        </SheetHeader>
 
         {/* Scrollable Form Body */}
         <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7 space-y-6">
@@ -165,12 +148,11 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
             <span className="block font-mono-meta text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
               {t.reservation.guestNameLabel}
             </span>
-            <input
+            <Input
               type="text"
               value={guestName}
               onChange={(e) => setGuestName(e.target.value)}
               placeholder={t.reservation.guestNamePlaceholder}
-              className="w-full rounded-xl hairline-border bg-[var(--bg-elevated)]/55 px-4 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </label>
 
@@ -180,12 +162,11 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
               <span className="block font-mono-meta text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
                 {t.reservation.dateLabel}
               </span>
-              <input
+              <Input
                 type="date"
                 value={date}
                 min={getTodayIstDateString()}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full rounded-xl hairline-border bg-[var(--bg-elevated)]/55 px-4 py-2.5 text-sm text-[var(--ink-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
               />
             </label>
 
@@ -224,18 +205,15 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
               {TIME_SLOTS.map((slot) => {
                 const active = timeSlot === slot;
                 return (
-                  <button
+                  <Button
                     key={slot}
-                    type="button"
+                    variant={active ? 'default' : 'outline'}
+                    size="sm"
                     onClick={() => setTimeSlot(slot)}
-                    className={`rounded-full px-3.5 py-1.5 font-mono-meta text-xs transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[var(--ink-primary)] text-[var(--bg-primary)]'
-                        : 'hairline-border bg-[var(--bg-elevated)]/50 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                    }`}
+                    className="font-mono-meta text-xs"
                   >
                     {slot}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -253,18 +231,14 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
               ].map((opt) => {
                 const active = seating === opt.id;
                 return (
-                  <button
+                  <Button
                     key={opt.id}
-                    type="button"
+                    variant={active ? 'accent' : 'outline'}
                     onClick={() => setSeating(opt.id)}
-                    className={`rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
-                      active
-                        ? 'bg-[var(--accent-primary)] text-[#F7F1E8]'
-                        : 'hairline-border bg-[var(--bg-elevated)]/50 text-[var(--ink-primary)]'
-                    }`}
+                    className="rounded-xl py-2.5 text-xs sm:text-sm"
                   >
                     {opt.label}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
@@ -332,12 +306,11 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
             <span className="block font-mono-meta text-[11px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
               {t.reservation.notesLabel}
             </span>
-            <textarea
+            <Textarea
               rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={t.reservation.notesPlaceholder}
-              className="w-full rounded-xl hairline-border bg-[var(--bg-elevated)]/55 px-4 py-2.5 text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--accent-primary)] focus:outline-none"
             />
           </label>
 
@@ -356,20 +329,18 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
         <div className="space-y-2.5 px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-7 hairline-t bg-[var(--bg-primary)]">
           <p className="text-[11px] text-[var(--ink-muted)]">{t.reservation.whatsappNotice}</p>
           <div className="flex flex-col sm:flex-row gap-2.5">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[var(--accent-primary)] px-5 py-3 text-xs sm:text-sm font-semibold text-[#F7F1E8] transition-opacity hover:opacity-92"
-            >
-              <span>{t.reservation.whatsappCta}</span>
-              <ExternalLink className="h-4 w-4" />
-            </a>
+            <Button asChild variant="accent" size="lg" className="flex-1 text-xs sm:text-sm">
+              <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+                <span>{t.reservation.whatsappCta}</span>
+                <ExternalLink className="h-4 w-4" />
+              </a>
+            </Button>
 
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="lg"
               onClick={handleCopy}
-              className="inline-flex items-center justify-center gap-2 rounded-full hairline-border bg-[var(--bg-elevated)] px-5 py-3 text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--accent-primary)] cursor-pointer"
+              className="text-xs sm:text-sm"
             >
               {copied ? (
                 <>
@@ -382,10 +353,10 @@ export function ReservationDrawer({ open, onClose }: ReservationDrawerProps) {
                   <span>{t.reservation.copyCta}</span>
                 </>
               )}
-            </button>
+            </Button>
           </div>
         </div>
-      </div>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

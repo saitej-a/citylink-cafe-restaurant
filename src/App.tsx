@@ -7,6 +7,7 @@ import { EditorialHeader } from '@/components/layout/EditorialHeader';
 import { Footer } from '@/components/layout/Footer';
 import { CustomCursor } from '@/components/ui/CustomCursor';
 import { Preloader } from '@/components/ui/Preloader';
+import { AmbientPageShaderCanvas } from '@/components/three/AmbientPageShaderCanvas';
 import { HeroSection } from '@/components/sections/HeroSection';
 import { AtmosphereStory } from '@/components/sections/AtmosphereStory';
 import { MenuSection } from '@/components/sections/MenuSection';
@@ -31,12 +32,13 @@ function CityLinkExperience() {
         {t.common.skipToContent}
       </a>
 
+      <AmbientPageShaderCanvas />
       <div className="film-grain" aria-hidden="true" />
       <CustomCursor />
       <Preloader />
       <EditorialHeader onReserveClick={openReservation} />
 
-      <main id="main-content" className="pt-[72px]">
+      <main id="main-content" className="relative z-10 pt-[72px]">
         <HeroSection onReserveClick={openReservation} />
         <AtmosphereStory />
         <MenuSection onCarryToBooking={openReservation} />
@@ -45,7 +47,9 @@ function CityLinkExperience() {
         <VisitAndBook onOpenReservation={openReservation} />
       </main>
 
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
 
       <ReservationDrawer open={reservationOpen} onClose={closeReservation} />
     </div>

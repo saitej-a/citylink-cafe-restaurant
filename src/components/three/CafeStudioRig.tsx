@@ -167,7 +167,7 @@ export function CafeStudioRig({
         blur={2.4}
         far={0.22}
         resolution={512}
-        frames={1}
+        frames={4}
         opacity={isNight ? 0.55 : 0.42}
         color="#1A130E"
       />
